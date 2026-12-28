@@ -1,47 +1,28 @@
 {
-  "name": "github-action",
-  "version": "0.0.1",
+  "name": "@openmapx/cla-assistant-action",
+  "private": true,
   "description": "GitHub Action for storing CLA signatures",
-  "main": "lib/main.js",
-  "scripts": {
-    "test": "jest",
-    "build": "tsc && ncc build",
-    "buildAndAdd": "npm run build && git add ."
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "npm run buildAndAdd"
-    }
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/cla-assistant/github-action.git"
-  },
-  "keywords": [
-    "actions",
-    "node",
-    "setup"
-  ],
-  "dependencies": {
-    "@actions/core": "^1.10.0",
-    "@actions/github": "^4.0.0",
-    "@octokit/rest": "^16.43.2",
-    "actions-toolkit": "^2.1.0",
-    "husky": "^4.3.8",
-    "lodash": "^4.17.21",
-    "node-fetch": "^3.3.0"
-  },
-  "devDependencies": {
-    "@octokit/types": "8.1.1",
-    "@types/node": "^18.11.18",
-    "@vercel/ncc": "^0.38.0",
-    "ts-jest": "^29.0.5",
-    "typescript": "^4.9.4"
-  },
+  "repository": "github:OpenMapX/cla-assistant-action",
   "author": "ibakshay",
   "license": "Apache-2.0",
-  "bugs": {
-    "url": "https://github.com/cla-assistant/github-action/issues"
+  "engines": {
+    "node": "24.x"
   },
-  "homepage": "https://github.com/cla-assistant/github-action#readme"
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "check:dist": "node scripts/build.mjs --check",
+    "test": "node --test test/*.test.mjs",
+    "verify": "npm run typecheck && npm run check:dist && npm test"
+  },
+  "dependencies": {
+    "@actions/core": "3.0.1",
+    "@actions/github": "9.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "yaml": "2.9.1"
+  }
 }

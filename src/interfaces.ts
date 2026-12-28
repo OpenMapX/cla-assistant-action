@@ -15,7 +15,7 @@ export interface CommentedCommitterMap {
 }
 export interface CommittersDetails {
     name: string,
-    id: number,
+    id: number | '',
     pullRequestNo?: number,
     created_at?: string,
     updated_at?: string
@@ -36,6 +36,6 @@ export interface CommittersCommentDetails {
     updated_at: string
 }
 export interface ClafileContentAndSha {
-    claFileContent: any,
+    claFileContent: { signedContributors: CommittersDetails[] },
     sha: string
 }

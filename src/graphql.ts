@@ -4,11 +4,17 @@ import { CommittersDetails } from './interfaces'
 
 
 
+type Identity = { name: string; user: { login: string; databaseId: number } | null }
+type Commit = { author: Identity; committer: Identity }
+type CommitsQuery = {
+    repository: { pullRequest: { commits: { edges: { node: { commit: Commit } }[] } } }
+}
+
 export default async function getCommitters(): Promise<CommittersDetails[]> {
     try {
         let committers: CommittersDetails[] = []
         let filteredCommitters: CommittersDetails[] = []
-        let response: any = await octokit.graphql(`
+        const response = await octokit.graphql<CommitsQuery>(`
         query($owner:String! $name:String! $number:Int! $cursor:String!){
             repository(owner: $owner, name: $name) {
             pullRequest(number: $number) {
@@ -53,9 +59,9 @@ export default async function getCommitters(): Promise<CommittersDetails[]> {
         })
         response.repository.pullRequest.commits.edges.forEach(edge => {
             const committer = extractUserFromCommit(edge.node.commit)
-            let user = {
-                name: committer.login || committer.name,
-                id: committer.databaseId || '',
+            const user: CommittersDetails = {
+                name: 'login' in committer ? committer.login : committer.name,
+                id: 'databaseId' in committer ? committer.databaseId || '' : '',
                 pullRequestNo: context.issue.number
             }
             if (committers.length === 0 || committers.map((c) => {
@@ -74,4 +80,4 @@ export default async function getCommitters(): Promise<CommittersDetails[]> {
     }
 
 }
-const extractUserFromCommit = (commit) => commit.author.user || commit.committer.user || commit.author || commit.committer
+const extractUserFromCommit = (commit: Commit) => commit.author.user || commit.committer.user || commit.author || commit.committer
