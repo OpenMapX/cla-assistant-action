@@ -324,3 +324,44 @@ test('turning off the lock leaves a signed PR untouched on close', async t => {
   assert.equal(status, 0, log)
   assert.deepEqual(writes, [])
 })
+
+test('one signature is saved but cannot clear a PR with another unsigned author', async t => {
+  const { status, log, writes } = await run(t, {
+    event: 'issue_comment',
+    action: 'created',
+    users: [author, { login: 'coauthor', id: 53 }],
+    comments: [prompt, signature],
+    runs: [{ id: 99 }]
+  })
+  assert.equal(status, 1, log)
+  assert.deepEqual(
+    writes.map(r => r.route),
+    [
+      'PATCH ' + repo + '/issues/comments/5',
+      'PUT ' + repo + '/contents/' + path
+    ]
+  )
+  assert.ok(writes[0].body.body.includes('@coauthor'))
+  const recorded = JSON.parse(Buffer.from(writes[1].body.content, 'base64'))
+  assert.deepEqual(
+    recorded.signedContributors.map(entry => entry.id),
+    [51, 82]
+  )
+})
+
+test('rechecking a recorded signature does not append it again', async t => {
+  const { status, log, writes } = await run(t, {
+    action: 'synchronize',
+    ledger: [
+      existing,
+      { name: author.login, id: author.id, comment_id: signature.id }
+    ],
+    comments: [prompt, signature],
+    inputs: { 'INPUT_CUSTOM-ALLSIGNED-PRCOMMENT': 'Test CLA v2 check passed.' }
+  })
+  assert.equal(status, 0, log)
+  assert.ok(
+    writes.every(r => r.route === 'PATCH ' + repo + '/issues/comments/5')
+  )
+  assert.ok(writes.at(-1)?.body.body.includes('Test CLA v2 check passed.'))
+})
