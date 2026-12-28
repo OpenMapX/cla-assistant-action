@@ -184,7 +184,10 @@ test('an unsigned PR fails and receives the configured signing instructions', as
     log
   )
   assert.ok(writes[0].body.body.includes(phrase))
-  assert.ok(writes[0].body.body.includes('https://example.org/cla/v2'))
+  const link = writes[0].body.body.match(
+    /\[Contributor License Agreement\]\(([^)]+)\)/
+  )
+  assert.equal(link?.[1], 'https://example.org/cla/v2')
 })
 
 test('a prior signature matches the account ID after a rename, with allowlisted coauthors', async t => {

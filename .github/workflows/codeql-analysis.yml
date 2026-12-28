@@ -35,6 +35,11 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-extended
+          # Analyze our source once. The required Node job rebuilds this file
+          # byte for byte and audits the dependencies included by esbuild.
+          config: |
+            paths-ignore:
+              - dist/index.js
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: '/language:${{ matrix.language }}'
